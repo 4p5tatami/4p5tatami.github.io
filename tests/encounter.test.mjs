@@ -69,7 +69,7 @@ test('each intro can appear and stays selected after Back', t => {
 test('each attack slashes, misses and advances the reply count once', () => {
   const step = encounter()
   const intro = step('x').text
-  for (const reply of [...fightReplies, ["Don't bother."]]) {
+  for (const reply of [...fightReplies, ['...']]) {
     assert.equal(step('z').marker, 48)
     for (let i = 0; i < 24; i++) step()
     assert.equal(step().marker, 320)
@@ -151,7 +151,7 @@ test('Act opens Check in the lower frame and the Resume prelude in the bubble', 
   const stats = step('x')
   assert.equal(stats.centered, false)
   assert.equal(stats.text, check[0].replace('\n', ' '))
-  assert.match(stats.text, /ω ATK, ω DEF/)
+  assert.match(stats.text, /\?\?\? ATK, ω DEF/)
   assert.equal(step('z').selected, 0)
   assert.equal(step('ArrowDown').selected, 2)
   assert.equal(step('ArrowRight').selected, 3)
