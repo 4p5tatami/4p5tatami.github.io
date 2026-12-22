@@ -80,11 +80,16 @@ test('Z and Enter let typing continue, X finishes only the current page', () => 
   assert.equal(step(1, 'x'), 'Second')
 })
 
-test('C speeds up typing only while held and stops at the page boundary', () => {
+test('C speeds up typing only while held, then moves past a finished page after a short dwell', () => {
   const step = dialogue('ABCDEFG', 'Next')
   assert.equal(step(2, 'c'), 'ABCD')
   assert.equal(step(1), 'ABCD')
   assert.equal(step(1), 'ABCDE')
-  assert.equal(step(10, 'c'), 'ABCDEFG')
-  assert.equal(step(1, 'z'), '')
+  assert.equal(step(1, 'c'), 'ABCDEFG')
+  assert.equal(step(5, 'c'), 'ABCDEFG')
+  // Letting go restarts the dwell.
+  assert.equal(step(1), 'ABCDEFG')
+  assert.equal(step(5, 'c'), 'ABCDEFG')
+  assert.equal(step(1, 'c'), '')
+  assert.equal(step(30, 'c'), 'Next')
 })

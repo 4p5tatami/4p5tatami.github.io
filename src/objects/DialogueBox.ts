@@ -7,6 +7,8 @@ export type DialogueEntry = string | { text: string; charactersPerSecond?: numbe
 
 type Glyph = { char: string; column: number; row: number; pause: number }
 type Page = { glyphs: Glyph[]; speed: number }
+// Frames a finished page stays up before holding C moves past it.
+const fastForwardDwell = 6
 const bubble = { x: 424, y: 48, width: 204, height: 100 }
 
 function drawBubble(ctx: Renderer) {
@@ -78,6 +80,7 @@ export class DialogueBox implements GameObject {
   private index = 0
   private visible = 0
   private elapsed = 0
+  private idle = 0
 
   constructor(input: Input, entries: readonly DialogueEntry[], style: 'battle' | 'speech' | 'stats' = 'battle') {
     this.input = input
@@ -93,6 +96,7 @@ export class DialogueBox implements GameObject {
   private show(index: number) {
     this.index = index
     this.elapsed = 0
+    this.idle = 0
     const glyphs = this.pages[index]?.glyphs
     this.visible = glyphs?.[0].char === '*' && glyphs[1]?.char === ' ' ? 2 : 0
   }
@@ -113,8 +117,14 @@ export class DialogueBox implements GameObject {
     return this.visible < (this.pages[this.index]?.glyphs.length ?? 0)
   }
 
+  private get fastForwarding() {
+    return this.input.held('c') || this.input.pressed('c')
+  }
+
   get advancing() {
-    return !this.typing && (this.input.pressed('z') || this.input.pressed('Enter'))
+    if (this.typing) return false
+    return this.input.pressed('z') || this.input.pressed('Enter') ||
+      (this.fastForwarding && this.idle >= fastForwardDwell)
   }
 
   get backing() {
@@ -132,6 +142,7 @@ export class DialogueBox implements GameObject {
     }
 
     if (!this.typing) {
+      this.idle = this.fastForwarding ? this.idle + 1 : 0
       if (this.advancing && this.index + 1 < this.pages.length) this.show(this.index + 1)
       return
     }
@@ -141,8 +152,7 @@ export class DialogueBox implements GameObject {
       return
     }
 
-    const fast = this.input.held('c') || this.input.pressed('c')
-    this.elapsed += (1000 / 30) * (fast ? 4 : 1)
+    this.elapsed += (1000 / 30) * (this.fastForwarding ? 4 : 1)
     let audible = false
     while (this.visible < page.glyphs.length) {
       const glyph = page.glyphs[this.visible]

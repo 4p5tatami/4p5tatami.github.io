@@ -45,7 +45,7 @@ export const achievements = {
     'Yes, we might have missed the world finals by a hair,',
     'but it was the most riveting contest I have ever attended.',
     'I am particularly proud of my teammates for pulling off an incredible comeback',
-    'in the last hours of the contest. shout-out to kaizer and skb .',
+    'in the last hours of the contest. Shout-out to kaizer and skb .',
     'Apart from that, I have some onsite accolades,',
     "but I don't really like flaunting those. They're in the resume though.",
   ],

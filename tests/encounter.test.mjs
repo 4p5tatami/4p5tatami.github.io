@@ -246,3 +246,17 @@ for (const [label, story, index] of [['Achievements', achievements, 3], ['Projec
     assert.equal(step().selected, index)
   })
 }
+
+test('holding C plays a whole reply through and returns to the menu', () => {
+  const step = encounter()
+  const intro = step('x').text
+  step('ArrowRight')
+  step('ArrowRight')
+  step('z')
+  let frame
+  for (let i = 0; i < 400; i++) {
+    frame = step('c')
+    if (frame.text === intro) break
+  }
+  assert.equal(frame.text, intro)
+})
