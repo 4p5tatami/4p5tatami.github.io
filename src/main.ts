@@ -1,9 +1,24 @@
-import { audioReady } from './engine/audio'
-import { fontReady } from './engine/font'
 import './style.css'
-import { Game } from './engine/game'
-import { Encounter } from './scenes/Encounter'
 
-const game = new Game(document.querySelector<HTMLCanvasElement>('#game')!)
-await Promise.all([fontReady, audioReady])
-game.start(new Encounter(game.input))
+const canvas = document.querySelector<HTMLCanvasElement>('#game')!
+const message = document.querySelector<HTMLElement>('#keyboard-required')!
+const userAgent = navigator.userAgent
+const phone = /iPhone|iPod/i.test(userAgent) ||
+  (/Android/i.test(userAgent) && /Mobile/i.test(userAgent))
+// Desktop-site mode can disguise the phone's user agent.
+const touchOnly = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))').matches
+
+if (phone || touchOnly) {
+  message.hidden = false
+} else {
+  canvas.hidden = false
+  const [{ Game }, { Encounter }, { fontReady }, { audioReady }] = await Promise.all([
+    import('./engine/game'),
+    import('./scenes/Encounter'),
+    import('./engine/font'),
+    import('./engine/audio'),
+  ])
+  const game = new Game(canvas)
+  await Promise.all([fontReady, audioReady])
+  game.start(new Encounter(game.input))
+}

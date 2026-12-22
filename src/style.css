@@ -16,3 +16,11 @@ canvas.resume {
   width: min(98vw, calc(98dvh * 950 / 1264));
   image-rendering: auto;
 }
+
+#keyboard-required {
+  margin: 24px;
+  max-width: 32ch;
+  color: white;
+  font: bold 1.125rem/1.5 monospace;
+  text-align: center;
+}
