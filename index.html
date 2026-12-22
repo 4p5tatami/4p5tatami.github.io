@@ -25,7 +25,21 @@
         font: bold 1.125rem/1.5 monospace;
         text-align: center;
       }
+
+      .has-keyboard #keyboard-required {
+        display: none;
+      }
     </style>
+    <script>
+      // Runs before the body paints so desktops never flash the notice.
+      ;(function () {
+        var ua = navigator.userAgent
+        var phone = /iPhone|iPod/i.test(ua) || (/Android/i.test(ua) && /Mobile/i.test(ua))
+        // Desktop-site mode can disguise the phone's user agent.
+        var touchOnly = matchMedia('(any-pointer: coarse) and (not (any-pointer: fine))').matches
+        if (!phone && !touchOnly) document.documentElement.classList.add('has-keyboard')
+      })()
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
