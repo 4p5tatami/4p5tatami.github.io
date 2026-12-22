@@ -1,11 +1,3 @@
-body {
-  margin: 0;
-  background: black;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-}
-
 canvas {
   width: min(100vw, 133.333dvh, 960px);
   height: auto;
@@ -17,10 +9,3 @@ canvas.resume {
   image-rendering: auto;
 }
 
-#keyboard-required {
-  margin: 24px;
-  max-width: 32ch;
-  color: white;
-  font: bold 1.125rem/1.5 monospace;
-  text-align: center;
-}
