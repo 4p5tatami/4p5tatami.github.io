@@ -1,0 +1,18 @@
+body {
+  margin: 0;
+  background: black;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+canvas {
+  width: min(100vw, 133.333dvh, 960px);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+canvas.resume {
+  width: min(98vw, calc(98dvh * 950 / 1264));
+  image-rendering: auto;
+}
