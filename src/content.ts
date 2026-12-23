@@ -17,14 +17,19 @@ export const fightReplies = [
 ]
 
 export const itemReply = [
-  'What are you looking for here?',
-  'If you think you accidentally left something with me, just give me a call.',
+  'I can\'t offer you any useful virtual items',
+  'But maybe I can offer you something more precious: conversation',
 ]
 
-export const mercyReply = [
-  "What's that for?",
-  "We're not actually fighting. The premise of showing mercy is moot, don't you think?",
-]
+export const mercy = {
+  spare: [
+    "* You tried to spare 4.5 the tatami mat, but it doesn't seem to be yellow..",
+    '* ...Why would you want to spare a tatami mat anyway?',
+  ],
+  flee: ['* You fled.'],
+  // Shown on the black screen when the browser refuses window.close().
+  refused: ["...the browser won't let me", 'kick you out.', '', 'Press Ctrl+W.', 'You know what to do.'],
+}
 
 export const check = [
   '* 4.5Tatami - ??? ATK, ω DEF\nSoftware engineer by day, algorithms and formal verification gremlin by night.',

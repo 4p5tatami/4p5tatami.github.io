@@ -1,7 +1,7 @@
 import { masks } from '../assets/battle.ts'
 import { battleStart } from '../engine/audio.ts'
 import {
-  achievements, check, fightReplies, intros, itemReply, mercyReply,
+  achievements, check, fightReplies, intros, itemReply, mercy,
   projects, resumeIntro, skillsIntro, skillsNarration,
 } from '../content.ts'
 import type { Input } from '../engine/input'
@@ -14,6 +14,10 @@ import { ResumeViewer } from '../objects/ResumeViewer.ts'
 import { Ujan } from '../objects/Ujan.ts'
 import { FightMeter } from '../objects/FightMeter.ts'
 
+// Fleeing fades out over a second, then waits half a second for window.close().
+const fadeFrames = 30
+const closeWait = 15
+
 export class Encounter extends Scene {
   private input: Input
   private portrait = new Ujan()
@@ -25,6 +29,7 @@ export class Encounter extends Scene {
   private meter?: FightMeter
   private attempts = 0
   private replyTicks = 0
+  private fleeTicks?: number
 
   constructor(input: Input) {
     super()
@@ -39,6 +44,7 @@ export class Encounter extends Scene {
     this.attempts = 0
     this.response = undefined
     this.meter = undefined
+    this.fleeTicks = undefined
     this.portrait.create()
     this.menu.create()
     const greeting = intros[Math.floor(Math.random() * intros.length)]
@@ -59,8 +65,16 @@ export class Encounter extends Scene {
     if (!choice) return
     switch (choice) {
       case 'Back':
-        if (menu.level !== 'Act') menu.level = 'Act'
+        if (menu.level !== menu.root) menu.level = menu.root
         else this.act = undefined
+        break
+      case 'Spare':
+        this.act = undefined
+        this.reply(mercy.spare, 'battle')
+        break
+      case 'Flee':
+        this.act = undefined
+        this.reply(mercy.flee, 'battle', () => { this.fleeTicks = 0 })
         break
       case 'Resume':
         this.reply(resumeIntro, 'speech', () => {
@@ -87,7 +101,22 @@ export class Encounter extends Scene {
     }
   }
 
+  private get refused() {
+    return this.fleeTicks !== undefined && this.fleeTicks > fadeFrames + closeWait
+  }
+
+  private stepFlee(ticks: number) {
+    this.fleeTicks = ticks + 1
+    if (this.fleeTicks === fadeFrames) {
+      try { window.close?.() } catch { /* Browsers refuse tabs they did not open. */ }
+    }
+    if (this.refused && (this.input.pressed('x') || this.input.pressed('Escape'))) {
+      this.fleeTicks = undefined
+    }
+  }
+
   step() {
+    if (this.fleeTicks !== undefined) return this.stepFlee(this.fleeTicks)
     if (this.resume) {
       if (this.input.pressed('x') || this.input.pressed('Escape')) {
         this.resume.close()
@@ -148,7 +177,7 @@ export class Encounter extends Scene {
         this.reply(itemReply)
         break
       case 'mercy':
-        this.reply(mercyReply)
+        this.act = new ActMenu('Mercy')
         break
       case 'act':
         this.act = new ActMenu()
@@ -156,7 +185,21 @@ export class Encounter extends Scene {
     }
   }
 
+  private drawFlee(ctx: Renderer, ticks: number) {
+    if (this.refused) {
+      ctx.fill(0, 0, 640, 480, 'black')
+      const top = 240 - mercy.refused.length * 16
+      mercy.refused.forEach((line, i) => ctx.text(320 - line.length * 8, top + i * 32, line))
+      ctx.text(464, 48, 'X/Esc       Back', 1)
+      return
+    }
+    this.portrait.draw(ctx)
+    this.menu.draw(ctx, false)
+    ctx.fill(0, 0, 640, 480, `rgba(0, 0, 0, ${Math.min(1, ticks / fadeFrames)})`)
+  }
+
   draw(ctx: Renderer) {
+    if (this.fleeTicks !== undefined) return this.drawFlee(ctx, this.fleeTicks)
     if (this.resume) return this.resume.draw(ctx)
     this.portrait.draw(ctx)
     const box = this.response?.box

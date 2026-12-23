@@ -5,14 +5,23 @@ import type { Input } from '../engine/input'
 import type { Renderer } from '../engine/renderer'
 
 const actions = ['Check', 'Resume', 'Skills', 'Achievements', 'Projects'] as const
+const mercyActions = ['Spare', 'Flee'] as const
 const submenus = { Skills: skillTopics, Projects: projects.topics }
 
 export class ActMenu {
-  private selections = { Act: 0, Skills: 0, Projects: 0 }
-  level: keyof typeof this.selections = 'Act'
+  private selections = { Act: 0, Mercy: 0, Skills: 0, Projects: 0 }
+  readonly root: 'Act' | 'Mercy'
+  level: keyof typeof this.selections
+
+  constructor(root: 'Act' | 'Mercy' = 'Act') {
+    this.root = root
+    this.level = root
+  }
 
   private get entries() {
-    return this.level === 'Act' ? actions : submenus[this.level]
+    if (this.level === 'Act') return actions
+    if (this.level === 'Mercy') return mercyActions
+    return submenus[this.level]
   }
 
   private get selected() {

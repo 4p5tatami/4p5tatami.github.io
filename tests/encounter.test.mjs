@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { check, achievements, projects, resumeIntro, skillsNarration, skillsIntro, skillTopics, intros, fightReplies, itemReply, mercyReply } from '../src/content.ts'
+import { check, achievements, projects, resumeIntro, skillsNarration, skillsIntro, skillTopics, intros, fightReplies, itemReply, mercy } from '../src/content.ts'
 
 globalThis.Image = class { naturalWidth = 740 }
 globalThis.window = { addEventListener() {} }
@@ -21,6 +21,7 @@ function encounter() {
     let marker
     let slash = false
     let miss = false
+    const drawn = []
     scene.draw({
       sprite() {},
       rect(x, y, w) { if (y === 250) width = w },
@@ -33,6 +34,7 @@ function encounter() {
         if (w === 14 && h === 126) marker = x + 7
       },
       text(x, y, text, scale, color) {
+        drawn.push(text)
         if (scale === 1 && color === 'black' && y !== 134) {
           assert.equal(scale, 1)
           assert.ok(x >= 434 && x <= 610 && y >= 60 && y <= 124)
@@ -50,7 +52,7 @@ function encounter() {
       },
     })
     if (centered) assert.equal(lines.join(''), '')
-    return { text: (centered ? speech : lines).join(' ').trim(), slash, miss, marker, centered, width, selected }
+    return { text: (centered ? speech : lines).join(' ').trim(), slash, miss, marker, centered, width, selected, drawn }
   }
 }
 
@@ -90,7 +92,7 @@ test('each attack slashes, misses and advances the reply count once', () => {
   }
 })
 
-test('Item and Mercy support keyboard navigation', () => {
+test('Item supports keyboard navigation', () => {
   const step = encounter()
   const intro = step('x').text
   step('ArrowRight')
@@ -101,13 +103,52 @@ test('Item and Mercy support keyboard navigation', () => {
   assert.equal(step('x').text, itemReply[1])
   assert.equal(step('x').text, itemReply[0])
   assert.equal(step('x').text, intro)
-  step('ArrowRight')
+})
+
+function openMercy(step) {
+  for (let i = 0; i < 3; i++) step('ArrowRight')
+  return step('z')
+}
+
+test('Mercy opens Spare and Flee, and Back returns to the main menu', () => {
+  const step = encounter()
+  const intro = step('x').text
+  assert.equal(openMercy(step).text, '* Spare * Flee')
+  assert.equal(step('ArrowRight').selected, 1)
+  assert.equal(step('x').text, intro)
+})
+
+test('Spare plays its lines and returns to the main menu', () => {
+  const step = encounter()
+  const intro = step('x').text
+  openMercy(step)
   step('z')
-  for (const page of mercyReply) {
+  for (const page of mercy.spare) {
     assert.equal(step('x').text, page)
-    step('Enter')
+    step('z')
   }
   assert.equal(step().text, intro)
+})
+
+test('Flee fades out, tries to close the window, then explains and lets X go back', t => {
+  const close = t.mock.fn()
+  window.close = close
+  const step = encounter()
+  const intro = step('x').text
+  openMercy(step)
+  step('ArrowRight')
+  step('z')
+  assert.equal(step('x').text, mercy.flee[0])
+  step('z')
+  for (let i = 0; i < 45; i++) {
+    const frame = step('x')
+    assert.ok(!frame.drawn.includes(mercy.refused[0]))
+  }
+  assert.equal(close.mock.callCount(), 1)
+  const refused = step()
+  for (const line of mercy.refused.filter(Boolean)) assert.ok(refused.drawn.includes(line))
+  assert.equal(step('x').text, intro)
+  delete window.close
 })
 
 test('cancel costs no attempt, Z stops the marker, timeout misses without a slash', () => {
