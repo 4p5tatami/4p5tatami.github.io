@@ -8,11 +8,13 @@ export const intros = [
 export const fightReplies = [
   [
     'I\'m a "pacifist root", and I am not really interested in any violence,',
-    'especially over a portfolio interface..',
+    'especially over an anti-portfolio interface..',
   ],
-  ['Calm down Chara, this is not your timeline.'],
-  ['Try checking.'],
-  ['Hint: ω is the first infinite ordinal.'],
+  ["You know you're swinging at a mat here?"],
+  [
+    "I'll eventually add some kind of easter egg for your repeated \"genocides\" attempt,",
+    'but not today.',
+  ],
   ['...'],
 ]
 
@@ -23,7 +25,7 @@ export const itemReply = [
 
 export const mercy = {
   spare: [
-    "* You tried to spare 4.5 the tatami mat, but it doesn't seem to be yellow..",
+    "* You tried to spare the tatami mat, but it doesn't seem to be yellow..",
     '* ...Why would you want to spare a tatami mat anyway?',
   ],
   flee: ['* You fled.'],
@@ -32,7 +34,8 @@ export const mercy = {
 }
 
 export const check = [
-  '* 4.5Tatami - ??? ATK, ω DEF\nSoftware engineer by day, algorithms and formal verification gremlin by night.',
+  '* 4.5Tatami - 4.5 ATK, 1948 DEF\nJust when you think you have seen everything, there is an anthropomorphized tatami mat',
+  'who works as a software engineer and considers himself a CS and Mathematics aficionado...',
 ]
 
 export const resumeIntro = [
@@ -42,7 +45,7 @@ export const resumeIntro = [
 
 export const achievements = {
   narration: [
-    '* You get a feeling this person(ification of a tatami mat) does not relish',
+    '* You get a feeling this person(ification of a 4.5 tatami mat) does not relish',
     'material achievements nearly as much as his own sense of internal satisfaction...',
   ],
   speech: [
