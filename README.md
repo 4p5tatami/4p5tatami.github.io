@@ -1,6 +1,6 @@
-# 4p5tatami-portfolio
+# 4p5tatami-anti-portfolio
 
-An interactive personal portfolio and non-commercial homage to
+An interactive anti-portfolio and non-commercial homage to
 [UNDERTALE](https://undertale.com/) by Toby Fox.
 
 Original UNDERTALE sound effects are credited to their respective
